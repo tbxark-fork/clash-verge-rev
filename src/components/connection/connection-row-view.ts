@@ -80,8 +80,22 @@ export const getConnectionTypeLabel = (connection: IConnectionsItem) => {
   return `${metadata.type}(${metadata.network})`
 }
 
-export const getConnectionStartTime = (connection: IConnectionsItem) =>
-  Date.parse(connection.start || '') || 0
+const MAX_START_TIME_CACHE_SIZE = 4_000
+const startTimeCache = new Map<string, number>()
+
+export const getConnectionStartTime = (connection: IConnectionsItem) => {
+  const start = connection.start
+  if (!start) return 0
+  const cached = startTimeCache.get(start)
+  if (cached !== undefined) return cached
+  const parsed = Date.parse(start) || 0
+  if (startTimeCache.size >= MAX_START_TIME_CACHE_SIZE) {
+    const oldestKey = startTimeCache.keys().next().value
+    if (oldestKey !== undefined) startTimeCache.delete(oldestKey)
+  }
+  startTimeCache.set(start, parsed)
+  return parsed
+}
 
 export const createConnectionRowView = (connection: IConnectionsItem) => {
   const uploadSpeed = connection.curUpload ?? 0

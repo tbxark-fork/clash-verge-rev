@@ -143,6 +143,10 @@ const ConnectionsPage = () => {
   ])
 
   const detailRef = useRef<ConnectionDetailRef>(null!)
+  const filterConnRef = useRef(filterConn)
+  filterConnRef.current = filterConn
+  const connectionsTypeRef = useRef(connectionsType)
+  connectionsTypeRef.current = connectionsType
 
   const selectConnectionsType = useCallback(
     (type: 'active' | 'closed') => {
@@ -156,16 +160,16 @@ const ConnectionsPage = () => {
 
   const showDetailById = useCallback(
     (id: string, preferredKind: ConnectionRuleKind = 'domain') => {
-      const connection = filterConn.find((item) => item.id === id)
+      const connection = filterConnRef.current.find((item) => item.id === id)
       if (connection) {
         detailRef.current?.open(
           connection,
-          connectionsType === 'closed',
+          connectionsTypeRef.current === 'closed',
           preferredKind,
         )
       }
     },
-    [connectionsType, filterConn],
+    [],
   )
 
   const onCloseAll = useLockFn(() =>
